@@ -1,0 +1,24 @@
+title:
+  heading: "Meeting Photos"
+  byline: ""
+  link_text: ""
+  link_url: ""
+  reserved_box_width: 380
+  reserved_box_height: 220
+
+layout:
+  page_width: 612
+  page_height: 792
+  margin: 24
+  padding: 6
+  row_height_min: 130
+  row_height_target: 200
+  row_height_max: 260
+  embed_dpi: 144
+
+burst:
+  hash_distance_threshold: 8
+
+selection:
+  text_detection: true
+  text_word_count_threshold: 5

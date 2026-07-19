@@ -1,0 +1,7 @@
+Pillow>=10.0
+pillow-heif>=0.15
+ImageHash>=4.3
+opencv-python-headless>=4.9
+pytesseract>=0.3.10
+reportlab>=4.0
+PyYAML>=6.0
