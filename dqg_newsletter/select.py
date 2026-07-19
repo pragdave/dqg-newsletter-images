@@ -1,7 +1,13 @@
+import json
+import shutil
 from pathlib import Path
 
+import cv2
 import imagehash
+import pytesseract
 from PIL import Image
+
+from dqg_newsletter.config import Config, SelectionConfig
 
 
 def _dhash(path: Path) -> imagehash.ImageHash:
@@ -24,3 +30,66 @@ def group_bursts(image_paths: list[Path], hash_threshold: int) -> list[list[Path
         prev_hash = current_hash
 
     return bursts
+
+
+def score_sharpness(path: Path) -> float:
+    image = cv2.imread(str(path), cv2.IMREAD_GRAYSCALE)
+    return float(cv2.Laplacian(image, cv2.CV_64F).var())
+
+
+def score_text(path: Path) -> tuple[float, int]:
+    data = pytesseract.image_to_data(Image.open(path), output_type=pytesseract.Output.DICT)
+    confidences = [float(c) for c in data["conf"] if str(c).strip() not in ("", "-1")]
+    words = [w for w in data["text"] if w.strip()]
+    avg_conf = sum(confidences) / len(confidences) if confidences else 0.0
+    return avg_conf, len(words)
+
+
+def score_image(path: Path, config: SelectionConfig) -> tuple[float, str]:
+    if config.text_detection:
+        avg_conf, word_count = score_text(path)
+        if word_count >= config.text_word_count_threshold:
+            return avg_conf, "text"
+    return score_sharpness(path), "sharpness"
+
+
+def select_winners(
+    bursts: list[list[Path]], config: SelectionConfig
+) -> tuple[list[Path], dict]:
+    winners: list[Path] = []
+    manifest_bursts = []
+
+    for burst in bursts:
+        scored = [(path, *score_image(path, config)) for path in burst]
+        winner_path = max(scored, key=lambda item: item[1])[0]
+        winners.append(winner_path)
+        manifest_bursts.append({
+            "members": [str(p) for p in burst],
+            "scores": {str(p): {"score": s, "metric": m} for p, s, m in scored},
+            "winner": str(winner_path),
+        })
+
+    return winners, {"bursts": manifest_bursts}
+
+
+def run_select(
+    input_dir: Path, output_dir: Path, manifest_path: Path, config: Config
+) -> list[Path]:
+    input_dir = Path(input_dir)
+    output_dir = Path(output_dir)
+    output_dir.mkdir(parents=True, exist_ok=True)
+
+    image_paths = sorted(input_dir.glob("*.jpg"), key=lambda p: p.name.lower())
+    bursts = group_bursts(image_paths, config.burst.hash_distance_threshold)
+    winners, manifest = select_winners(bursts, config.selection)
+
+    output_paths = []
+    for winner in winners:
+        dest = output_dir / winner.name
+        shutil.copy2(winner, dest)
+        output_paths.append(dest)
+
+    manifest_path.parent.mkdir(parents=True, exist_ok=True)
+    manifest_path.write_text(json.dumps(manifest, indent=2))
+
+    return output_paths
