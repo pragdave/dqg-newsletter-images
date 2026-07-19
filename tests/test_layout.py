@@ -64,16 +64,27 @@ def _make_config(**layout_overrides):
 
 
 def test_compute_layout_places_every_image_exactly_once(tmp_path):
+    # Create images with varied aspect ratios to catch reordering bugs.
+    # If all images were identical, a reordering could accidentally pass the test.
+    aspect_ratios = [
+        (1920, 1080),  # 16:9 wide
+        (1080, 1920),  # 9:16 tall
+        (400, 400),    # 1:1 square
+        (600, 400),    # 3:2 landscape
+        (400, 600),    # 2:3 portrait
+    ]
     paths = []
-    for i in range(5):
+    for i, (width, height) in enumerate(aspect_ratios):
         p = tmp_path / f"img{i}.jpg"
-        Image.new("RGB", (400, 300)).save(p, format="JPEG")
+        Image.new("RGB", (width, height)).save(p, format="JPEG")
         paths.append(p)
 
     pages = compute_layout(paths, _make_config())
 
+    # Assert exact sequence order preservation, not just set equality.
+    # The algorithm must place images in the same order as the input.
     placed_paths = [placed.path for page in pages for placed in page]
-    assert sorted(placed_paths) == sorted(str(p) for p in paths)
+    assert placed_paths == [str(p) for p in paths]
 
 
 def test_compute_layout_reserves_top_left_box_on_page_one(tmp_path):
