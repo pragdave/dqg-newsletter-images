@@ -70,6 +70,7 @@ def test_render_pdf_draws_title_block_on_page_one_only(tmp_path):
     layout_path = tmp_path / "layout.json"
     layout_path.write_text(json.dumps([
         [{"path": "a.jpg", "x": 24, "y": 250, "width": 200, "height": 150}],
+        [{"path": "a.jpg", "x": 24, "y": 24, "width": 200, "height": 150}],
     ]))
 
     config = _config()
@@ -80,3 +81,4 @@ def test_render_pdf_draws_title_block_on_page_one_only(tmp_path):
 
     reader = PdfReader(str(out_path))
     assert "May Meeting Photos" in reader.pages[0].extract_text()
+    assert "May Meeting Photos" not in reader.pages[1].extract_text()
