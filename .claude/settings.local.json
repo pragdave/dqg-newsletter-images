@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(sips -g pixelWidth -g pixelHeight -g orientation IMG_2684.HEIC)",
+      "Bash(awk '{print $5}')",
+      "Bash(git init *)",
+      "Bash(git add *)"
+    ]
+  }
+}
