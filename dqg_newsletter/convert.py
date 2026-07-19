@@ -9,6 +9,10 @@ pillow_heif.register_heif_opener()
 def convert_heic_dir(input_dir: Path, output_dir: Path) -> list[Path]:
     input_dir = Path(input_dir)
     output_dir = Path(output_dir)
+    if output_dir.exists():
+        for f in output_dir.iterdir():
+            if f.is_file():
+                f.unlink()
     output_dir.mkdir(parents=True, exist_ok=True)
 
     sources = sorted(

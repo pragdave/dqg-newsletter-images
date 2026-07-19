@@ -3,6 +3,7 @@ import shutil
 import numpy as np
 import pytest
 from PIL import Image, ImageFilter
+from dqg_newsletter import select
 from dqg_newsletter.config import SelectionConfig
 from dqg_newsletter.select import (
     group_bursts,

@@ -26,6 +26,25 @@ def test_convert_heic_dir_produces_sorted_jpegs(tmp_path, make_heic):
         assert img.size == (300, 200)
 
 
+def test_convert_heic_dir_clears_stale_output_files_before_writing(tmp_path, make_heic):
+    input_dir = tmp_path / "in"
+    input_dir.mkdir()
+    make_heic("IMG_0001.heic", size=(300, 200))
+    for f in list(tmp_path.glob("*.heic")) + list(tmp_path.glob("*.HEIC")):
+        f.rename(input_dir / f.name)
+
+    output_dir = tmp_path / "out"
+    output_dir.mkdir()
+    stale = output_dir / "stale.jpg"
+    stale.write_bytes(b"leftover from a previous run")
+
+    result = convert_heic_dir(input_dir, output_dir)
+
+    assert not stale.exists()
+    assert [p.name for p in result] == ["IMG_0001.jpg"]
+    assert {p.name for p in output_dir.iterdir()} == {"IMG_0001.jpg"}
+
+
 def test_convert_heic_dir_applies_exif_orientation(tmp_path, make_heic):
     """Test that convert_heic_dir correctly applies EXIF orientation correction.
 

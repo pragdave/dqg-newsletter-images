@@ -77,6 +77,10 @@ def run_select(
 ) -> list[Path]:
     input_dir = Path(input_dir)
     output_dir = Path(output_dir)
+    if output_dir.exists():
+        for f in output_dir.iterdir():
+            if f.is_file():
+                f.unlink()
     output_dir.mkdir(parents=True, exist_ok=True)
 
     image_paths = sorted(input_dir.glob("*.jpg"), key=lambda p: p.name.lower())
