@@ -1,3 +1,4 @@
+import pytest
 from dqg_newsletter.layout import justify_rows, compute_row_height
 
 
@@ -36,3 +37,9 @@ def test_compute_row_height_unstretched_uses_target():
     height = compute_row_height(row, content_width=564, padding=6, row_min=130, row_max=260,
                                  target_height=200, stretch=False)
     assert height == 200
+
+
+def test_compute_row_height_raises_on_empty_row():
+    with pytest.raises(ValueError, match="compute_row_height requires a non-empty row"):
+        compute_row_height([], content_width=564, padding=6, row_min=130, row_max=260,
+                           target_height=200, stretch=True)

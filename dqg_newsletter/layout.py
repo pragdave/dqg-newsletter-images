@@ -54,6 +54,9 @@ def compute_row_height(
     target_height: float,
     stretch: bool,
 ) -> float:
+    if not row:
+        raise ValueError("compute_row_height requires a non-empty row")
+
     if not stretch:
         return target_height
 
