@@ -1,7 +1,7 @@
 import argparse
 from pathlib import Path
 
-from dqg_newsletter import paths
+from dqg_newsletter import paths, progress
 from dqg_newsletter.bootstrap import ensure_external_dependencies
 from dqg_newsletter.config import load_config
 from dqg_newsletter.convert import convert_heic_dir
@@ -27,6 +27,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def _do_convert(input_dir: str) -> None:
+    progress.stage(f"Converting HEIC images from {input_dir}")
     convert_heic_dir(Path(input_dir), paths.CONVERTED_DIR)
 
 
@@ -35,6 +36,7 @@ def _do_select(config) -> None:
 
 
 def _do_layout(config) -> None:
+    progress.stage("Computing page layout")
     run_layout(paths.SELECTED_DIR, paths.LAYOUT_JSON, config)
 
 
@@ -43,6 +45,7 @@ def _do_render(config) -> None:
 
 
 def main(argv: list[str] | None = None) -> int:
+    progress.stage("Checking external dependencies")
     ensure_external_dependencies()
 
     parser = build_parser()

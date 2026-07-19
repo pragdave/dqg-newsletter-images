@@ -7,6 +7,7 @@ import imagehash
 import pytesseract
 from PIL import Image
 
+from dqg_newsletter import progress
 from dqg_newsletter.config import Config, SelectionConfig
 
 
@@ -18,10 +19,12 @@ def group_bursts(image_paths: list[Path], hash_threshold: int) -> list[list[Path
     if not image_paths:
         return []
 
+    progress.item(image_paths[0].name)
     bursts: list[list[Path]] = [[image_paths[0]]]
     prev_hash = _dhash(image_paths[0])
 
     for path in image_paths[1:]:
+        progress.item(path.name)
         current_hash = _dhash(path)
         if current_hash - prev_hash <= hash_threshold:
             bursts[-1].append(path)
@@ -66,7 +69,9 @@ def select_winners(
         burst_is_text = False
         text_scores: dict[Path, tuple[float, int]] = {}
         if config.text_detection:
-            text_scores = {path: score_text(path) for path in burst}
+            for path in burst:
+                progress.item(path.name)
+                text_scores[path] = score_text(path)
             burst_is_text = any(
                 word_count >= config.text_word_count_threshold
                 for _, word_count in text_scores.values()
@@ -75,7 +80,10 @@ def select_winners(
         if burst_is_text:
             scored = [(path, text_scores[path][0], "text") for path in burst]
         else:
-            scored = [(path, score_sharpness(path), "sharpness") for path in burst]
+            scored = []
+            for path in burst:
+                progress.item(path.name)
+                scored.append((path, score_sharpness(path), "sharpness"))
 
         winner_path = max(scored, key=lambda item: item[1])[0]
         winners.append(winner_path)
@@ -100,8 +108,16 @@ def run_select(
     output_dir.mkdir(parents=True, exist_ok=True)
 
     image_paths = sorted(input_dir.glob("*.jpg"), key=lambda p: p.name.lower())
+
+    progress.stage(f"Grouping {len(image_paths)} images into bursts")
     bursts = group_bursts(image_paths, config.burst.hash_distance_threshold)
+    if image_paths:
+        progress.done(len(bursts))
+
+    progress.stage(f"Scoring and selecting the best of {len(bursts)} bursts")
     winners, manifest = select_winners(bursts, config.selection)
+    if bursts:
+        progress.done(len(winners))
 
     output_paths = []
     for winner in winners:

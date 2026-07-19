@@ -6,6 +6,7 @@ from PIL import Image
 from reportlab.lib.utils import ImageReader
 from reportlab.pdfgen import canvas
 
+from dqg_newsletter import progress
 from dqg_newsletter.config import Config, TitleConfig
 
 
@@ -61,11 +62,20 @@ def render_pdf(layout_path: Path, source_dir: Path, config: Config, out_path: Pa
     page_height = config.layout.page_height
     c = canvas.Canvas(str(out_path), pagesize=(page_width, page_height))
 
+    total_images = sum(len(page) for page in pages)
+    progress.stage(f"Rendering {len(pages)} page(s), {total_images} image(s)")
+
+    embedded = 0
     for page_index, page in enumerate(pages):
         if page_index == 0:
             draw_title_block(c, config.title, page_height)
         for placed in page:
+            progress.item(Path(placed["path"]).name)
             embed_image(c, placed, source_dir, config.layout.embed_dpi, page_height)
+            embedded += 1
         c.showPage()
+
+    if total_images:
+        progress.done(embedded)
 
     c.save()
