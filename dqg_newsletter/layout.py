@@ -83,10 +83,50 @@ def _place_row(row, x_start, y, height, padding) -> list[PlacedImage]:
     return placed
 
 
-def compute_layout(image_paths: list[Path], config: Config) -> list[list[PlacedImage]]:
+def _build_page(
+    remaining: list[tuple], config: Config, is_first_page: bool, target_height: float
+) -> tuple[list[PlacedImage], int, float]:
     lc = config.layout
     tc = config.title
     content_width = lc.page_width - 2 * lc.margin
+    content_height = lc.page_height - 2 * lc.margin
+
+    working = remaining
+    placed: list[PlacedImage] = []
+    y = lc.margin
+    used_height = 0.0
+
+    while working and used_height < content_height:
+        in_reserved_band = is_first_page and (y - lc.margin) < tc.reserved_box_height
+        row_width = (
+            content_width - tc.reserved_box_width if in_reserved_band else content_width
+        )
+        x_start = lc.margin + (tc.reserved_box_width if in_reserved_band else 0)
+
+        rows = justify_rows(working, row_width, lc.padding, target_height)
+        row = rows[0]
+        is_last_row_overall = len(row) == len(working)
+        height = compute_row_height(
+            row, row_width, lc.padding, lc.row_height_min, lc.row_height_max,
+            target_height, stretch=not is_last_row_overall,
+        )
+
+        if used_height + height > content_height and placed:
+            break  # this row doesn't fit; start a new page
+
+        placed_row = _place_row(row, x_start, y, height, lc.padding)
+        placed.extend(placed_row)
+        working = working[len(row):]
+
+        y += height + lc.padding
+        used_height += height + lc.padding
+
+    consumed = len(remaining) - len(working)
+    return placed, consumed, used_height
+
+
+def compute_layout(image_paths: list[Path], config: Config) -> list[list[PlacedImage]]:
+    lc = config.layout
     content_height = lc.page_height - 2 * lc.margin
 
     images_with_ratio = [(p, get_aspect_ratio(p)) for p in image_paths]
@@ -97,36 +137,34 @@ def compute_layout(image_paths: list[Path], config: Config) -> list[list[PlacedI
 
     while remaining:
         is_first_page = page_index == 0
-        page_placed: list[PlacedImage] = []
-        y = lc.margin
-        used_height = 0.0
 
-        while remaining and used_height < content_height:
-            in_reserved_band = is_first_page and (y - lc.margin) < tc.reserved_box_height
-            row_width = (
-                content_width - tc.reserved_box_width if in_reserved_band else content_width
+        placed, consumed, used_height = _build_page(
+            remaining, config, is_first_page, lc.row_height_target
+        )
+        whitespace_fraction = (content_height - used_height) / content_height
+
+        # If a lot of the page is left empty and there are more images to place,
+        # retry with progressively shorter rows so an extra row can fit.
+        target_height = lc.row_height_target
+        while (
+            whitespace_fraction > lc.max_bottom_whitespace_fraction
+            and consumed < len(remaining)
+            and target_height > lc.row_height_min
+        ):
+            target_height = max(lc.row_height_min, target_height - 10)
+            candidate_placed, candidate_consumed, candidate_used_height = _build_page(
+                remaining, config, is_first_page, target_height
             )
-            x_start = lc.margin + (tc.reserved_box_width if in_reserved_band else 0)
+            candidate_whitespace_fraction = (
+                content_height - candidate_used_height
+            ) / content_height
 
-            rows = justify_rows(remaining, row_width, lc.padding, lc.row_height_target)
-            row = rows[0]
-            is_last_row_overall = len(row) == len(remaining)
-            height = compute_row_height(
-                row, row_width, lc.padding, lc.row_height_min, lc.row_height_max,
-                lc.row_height_target, stretch=not is_last_row_overall,
-            )
+            if candidate_consumed > consumed or candidate_whitespace_fraction < whitespace_fraction:
+                placed, consumed, used_height = candidate_placed, candidate_consumed, candidate_used_height
+                whitespace_fraction = candidate_whitespace_fraction
 
-            if used_height + height > content_height and page_placed:
-                break  # this row doesn't fit; start a new page
-
-            placed_row = _place_row(row, x_start, y, height, lc.padding)
-            page_placed.extend(placed_row)
-            remaining = remaining[len(row):]
-
-            y += height + lc.padding
-            used_height += height + lc.padding
-
-        pages.append(page_placed)
+        pages.append(placed)
+        remaining = remaining[consumed:]
         page_index += 1
 
     return pages

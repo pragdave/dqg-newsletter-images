@@ -114,6 +114,36 @@ def test_compute_layout_overflows_to_new_page(tmp_path):
     assert len(pages) > 1
 
 
+def test_compute_layout_shrinks_rows_to_reduce_bottom_whitespace(tmp_path):
+    # Wide (2:1) images only fit one per row at target_height=200 (clamped to
+    # row_max=260), so two rows leave ~28% of the page empty even though 18
+    # more images are waiting. Shrinking toward row_height_min lets two such
+    # images share a row, driving the natural (unclamped) row height down and
+    # pulling several more rows onto the page.
+    paths = []
+    for i in range(20):
+        p = tmp_path / f"img{i}.jpg"
+        Image.new("RGB", (800, 400)).save(p, format="JPEG")
+        paths.append(p)
+
+    layout = LayoutConfig(
+        page_width=612, page_height=792, margin=24, padding=6,
+        row_height_min=130, row_height_target=200, row_height_max=260,
+        embed_dpi=144, max_bottom_whitespace_fraction=0.25,
+    )
+    title = TitleConfig(reserved_box_width=0, reserved_box_height=0)
+    config = Config(title, layout, BurstConfig(), SelectionConfig(text_detection=False))
+
+    pages = compute_layout(paths, config)
+
+    content_height = layout.page_height - 2 * layout.margin
+    page_one_bottom = max(placed.y + placed.height for placed in pages[0])
+    whitespace_fraction = (content_height - (page_one_bottom - layout.margin)) / content_height
+
+    assert len(pages[0]) > 2
+    assert whitespace_fraction <= layout.max_bottom_whitespace_fraction
+
+
 def test_write_and_run_layout_round_trip(tmp_path):
     input_dir = tmp_path / "selected"
     input_dir.mkdir()

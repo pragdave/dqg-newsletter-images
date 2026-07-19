@@ -23,6 +23,7 @@ class LayoutConfig:
     row_height_target: float = 200
     row_height_max: float = 260
     embed_dpi: float = 144
+    max_bottom_whitespace_fraction: float = 0.25
 
 
 @dataclass
