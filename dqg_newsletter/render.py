@@ -40,17 +40,23 @@ def draw_title_block(c: canvas.Canvas, title: TitleConfig, page_height: float) -
     c.setFont("Helvetica", 12)
     c.drawString(margin, top_y - 44, title.byline)
 
-    c.setFont("Helvetica", 10)
+    link_font = "Helvetica"
+    link_size = 10
+    c.setFont(link_font, link_size)
     c.drawString(margin, top_y - 70, "All photos can be found here:")
-    c.setFillColorRGB(0, 0, 1)
-    c.drawString(margin, top_y - 86, title.link_text)
-    if title.link_url:
-        c.linkURL(
-            title.link_url,
-            (margin, top_y - 90, margin + 300, top_y - 78),
-            relative=0,
-        )
-    c.setFillColorRGB(0, 0, 0)
+
+    if title.link_text:
+        c.setFillColorRGB(0, 0, 1)
+        c.drawString(margin, top_y - 86, title.link_text)
+        if title.link_url:
+            text_width = c.stringWidth(title.link_text, link_font, link_size)
+            c.linkURL(
+                title.link_url,
+                (margin, top_y - 90, margin + text_width, top_y - 78),
+                relative=0,
+                thickness=0,
+            )
+        c.setFillColorRGB(0, 0, 0)
 
 
 def render_pdf(layout_path: Path, source_dir: Path, config: Config, out_path: Path) -> None:
