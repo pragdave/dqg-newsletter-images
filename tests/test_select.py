@@ -168,6 +168,26 @@ def test_select_winners_uses_sharpness_when_no_member_has_text(tmp_path, monkeyp
     assert burst_scores[str(b)]["metric"] == "sharpness"
 
 
+def test_select_winners_skips_scoring_for_single_image_bursts(tmp_path, monkeypatch):
+    a = _save_solid(tmp_path, "a.jpg", (400, 300), (10, 10, 10))
+
+    def fail(*args, **kwargs):
+        raise AssertionError("scoring should be skipped for a single-image burst")
+
+    monkeypatch.setattr(select, "score_text", fail)
+    monkeypatch.setattr(select, "score_sharpness", fail)
+
+    config = SelectionConfig(text_detection=True, text_word_count_threshold=3)
+    winners, manifest = select_winners([[a]], config)
+
+    assert winners == [a]
+    burst = manifest["bursts"][0]
+    assert burst["members"] == [str(a)]
+    assert burst["winner"] == str(a)
+    assert burst["scores"][str(a)]["metric"] == "unscored"
+    assert burst["scores"][str(a)]["score"] is None
+
+
 def test_run_select_clears_stale_output_files_before_writing(tmp_path):
     input_dir = tmp_path / "in"
     input_dir.mkdir()

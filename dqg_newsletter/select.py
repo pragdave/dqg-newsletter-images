@@ -66,6 +66,16 @@ def select_winners(
     manifest_bursts = []
 
     for burst in bursts:
+        if len(burst) == 1:
+            winner_path = burst[0]
+            winners.append(winner_path)
+            manifest_bursts.append({
+                "members": [str(winner_path)],
+                "scores": {str(winner_path): {"score": None, "metric": "unscored"}},
+                "winner": str(winner_path),
+            })
+            continue
+
         burst_is_text = False
         text_scores: dict[Path, tuple[float, int]] = {}
         if config.text_detection:
@@ -114,7 +124,11 @@ def run_select(
     if image_paths:
         progress.done(len(bursts))
 
-    progress.stage(f"Scoring and selecting the best of {len(bursts)} bursts")
+    scorable_bursts = [b for b in bursts if len(b) > 1]
+    progress.stage(
+        f"Scoring {len(scorable_bursts)} multi-image burst(s) "
+        f"({len(bursts) - len(scorable_bursts)} single-image burst(s) need no scoring)"
+    )
     winners, manifest = select_winners(bursts, config.selection)
     if bursts:
         progress.done(len(winners))
