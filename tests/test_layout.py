@@ -43,3 +43,77 @@ def test_compute_row_height_raises_on_empty_row():
     with pytest.raises(ValueError, match="compute_row_height requires a non-empty row"):
         compute_row_height([], content_width=564, padding=6, row_min=130, row_max=260,
                            target_height=200, stretch=True)
+
+
+import json
+from PIL import Image
+from dqg_newsletter.config import Config, TitleConfig, LayoutConfig, BurstConfig, SelectionConfig
+from dqg_newsletter.layout import compute_layout, write_layout_json, run_layout
+
+
+def _make_config(**layout_overrides):
+    layout = LayoutConfig(
+        page_width=612, page_height=792, margin=24, padding=6,
+        row_height_min=130, row_height_target=200, row_height_max=260,
+        embed_dpi=144,
+    )
+    for key, value in layout_overrides.items():
+        setattr(layout, key, value)
+    title = TitleConfig(reserved_box_width=380, reserved_box_height=220)
+    return Config(title, layout, BurstConfig(), SelectionConfig(text_detection=False))
+
+
+def test_compute_layout_places_every_image_exactly_once(tmp_path):
+    paths = []
+    for i in range(5):
+        p = tmp_path / f"img{i}.jpg"
+        Image.new("RGB", (400, 300)).save(p, format="JPEG")
+        paths.append(p)
+
+    pages = compute_layout(paths, _make_config())
+
+    placed_paths = [placed.path for page in pages for placed in page]
+    assert sorted(placed_paths) == sorted(str(p) for p in paths)
+
+
+def test_compute_layout_reserves_top_left_box_on_page_one(tmp_path):
+    paths = []
+    for i in range(3):
+        p = tmp_path / f"img{i}.jpg"
+        Image.new("RGB", (400, 300)).save(p, format="JPEG")
+        paths.append(p)
+
+    pages = compute_layout(paths, _make_config())
+
+    first_row_images = [placed for placed in pages[0] if placed.y < 220]
+    for placed in first_row_images:
+        assert placed.x >= 380 - 0.01
+
+
+def test_compute_layout_overflows_to_new_page(tmp_path):
+    # Enough images at a large min row height to force a second page.
+    paths = []
+    for i in range(20):
+        p = tmp_path / f"img{i}.jpg"
+        Image.new("RGB", (400, 300)).save(p, format="JPEG")
+        paths.append(p)
+
+    pages = compute_layout(paths, _make_config(row_height_min=200, row_height_target=200, row_height_max=200))
+
+    assert len(pages) > 1
+
+
+def test_write_and_run_layout_round_trip(tmp_path):
+    input_dir = tmp_path / "selected"
+    input_dir.mkdir()
+    for i in range(3):
+        Image.new("RGB", (400, 300)).save(input_dir / f"img{i}.jpg", format="JPEG")
+
+    out_path = tmp_path / "layout.json"
+    pages = run_layout(input_dir, out_path, _make_config())
+
+    assert out_path.exists()
+    data = json.loads(out_path.read_text())
+    assert len(data) == len(pages)
+    assert "path" in data[0][0]
+    assert "x" in data[0][0] and "width" in data[0][0]
