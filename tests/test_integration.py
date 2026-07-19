@@ -71,6 +71,7 @@ def _make_heic_set(dir_path: Path, count: int, burst_size: int = 3) -> None:
 def test_full_pipeline_produces_multi_image_multi_page_pdf(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     monkeypatch.setattr(cli_module, "ensure_external_dependencies", lambda: [])
+    monkeypatch.setattr(cli_module, "prompt_for_drive_link", lambda folder: None)
 
     input_dir = tmp_path / "photos"
     _make_heic_set(input_dir, count=24, burst_size=3)

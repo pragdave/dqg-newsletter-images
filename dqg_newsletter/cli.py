@@ -1,4 +1,5 @@
 import argparse
+import subprocess
 from pathlib import Path
 
 from dqg_newsletter import paths, progress
@@ -26,9 +27,25 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+def prompt_for_drive_link(folder: Path) -> str | None:
+    print()
+    print("I'm about to open a Finder window containing the converted JPEG images.")
+    print("Please upload them to a Google Drive folder, then copy the share link and paste it below.")
+    print()
+    subprocess.run(["open", str(folder)])
+    url = input("Google Drive share link (leave blank to skip): ").strip()
+    return url or None
+
+
 def _do_convert(input_dir: str) -> None:
     progress.stage(f"Converting HEIC images from {input_dir}")
-    convert_heic_dir(Path(input_dir), paths.CONVERTED_DIR)
+    outputs = convert_heic_dir(Path(input_dir), paths.CONVERTED_DIR)
+
+    if outputs:
+        url = prompt_for_drive_link(paths.CONVERTED_DIR)
+        if url:
+            paths.LINK_URL_FILE.parent.mkdir(parents=True, exist_ok=True)
+            paths.LINK_URL_FILE.write_text(url)
 
 
 def _do_select(config) -> None:
@@ -41,6 +58,8 @@ def _do_layout(config) -> None:
 
 
 def _do_render(config) -> None:
+    if paths.LINK_URL_FILE.exists():
+        config.title.link_url = paths.LINK_URL_FILE.read_text().strip()
     render_pdf(paths.LAYOUT_JSON, paths.SELECTED_DIR, config, paths.OUTPUT_PDF)
 
 

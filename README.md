@@ -6,7 +6,10 @@ style in `images.pdf`.
 
 Given a folder of HEIC photos, the pipeline:
 
-1. **Converts** them to full-resolution JPEGs (EXIF orientation applied).
+1. **Converts** them to full-resolution JPEGs (EXIF orientation applied). If any
+   images were converted, it opens a Finder window on that folder and prompts you to
+   upload them to a Google Drive folder and paste back the share link — that link
+   becomes the "all photos" link in the title block (step 4).
 2. **Selects** the best shot out of each run of near-duplicate/burst photos —
    automatically, by sharpness, or by OCR clarity when the photo captures a
    presentation slide.
