@@ -6,7 +6,7 @@ from PIL import Image
 from reportlab.lib.utils import ImageReader
 from reportlab.pdfgen import canvas
 
-from dqg_newsletter.config import Config
+from dqg_newsletter.config import Config, TitleConfig
 
 
 def load_layout_json(path: Path) -> list[list[dict]]:
@@ -29,6 +29,29 @@ def embed_image(c: canvas.Canvas, placed: dict, source_dir: Path, dpi: float, pa
     c.drawImage(reader, placed["x"], pdf_y, width=placed["width"], height=placed["height"])
 
 
+def draw_title_block(c: canvas.Canvas, title: TitleConfig, page_height: float) -> None:
+    margin = 24
+    top_y = page_height - margin
+
+    c.setFont("Helvetica-Bold", 20)
+    c.drawString(margin, top_y - 24, title.heading)
+
+    c.setFont("Helvetica", 12)
+    c.drawString(margin, top_y - 44, title.byline)
+
+    c.setFont("Helvetica", 10)
+    c.drawString(margin, top_y - 70, "All photos can be found here:")
+    c.setFillColorRGB(0, 0, 1)
+    c.drawString(margin, top_y - 86, title.link_text)
+    if title.link_url:
+        c.linkURL(
+            title.link_url,
+            (margin, top_y - 90, margin + 300, top_y - 78),
+            relative=0,
+        )
+    c.setFillColorRGB(0, 0, 0)
+
+
 def render_pdf(layout_path: Path, source_dir: Path, config: Config, out_path: Path) -> None:
     pages = load_layout_json(layout_path)
     out_path = Path(out_path)
@@ -38,7 +61,9 @@ def render_pdf(layout_path: Path, source_dir: Path, config: Config, out_path: Pa
     page_height = config.layout.page_height
     c = canvas.Canvas(str(out_path), pagesize=(page_width, page_height))
 
-    for page in pages:
+    for page_index, page in enumerate(pages):
+        if page_index == 0:
+            draw_title_block(c, config.title, page_height)
         for placed in page:
             embed_image(c, placed, source_dir, config.layout.embed_dpi, page_height)
         c.showPage()

@@ -2,7 +2,7 @@ import json
 from PIL import Image
 from pypdf import PdfReader
 from dqg_newsletter.config import Config, TitleConfig, LayoutConfig, BurstConfig, SelectionConfig
-from dqg_newsletter.render import load_layout_json, render_pdf
+from dqg_newsletter.render import load_layout_json, render_pdf, draw_title_block
 
 
 def _config():
@@ -44,3 +44,39 @@ def test_render_pdf_creates_page_per_layout_page(tmp_path):
     assert out_path.exists()
     reader = PdfReader(str(out_path))
     assert len(reader.pages) == 2
+
+
+def test_draw_title_block_does_not_raise(tmp_path):
+    from reportlab.pdfgen import canvas as rl_canvas
+
+    out_path = tmp_path / "title.pdf"
+    c = rl_canvas.Canvas(str(out_path), pagesize=(612, 792))
+    title = TitleConfig(heading="May Meeting Photos", byline="Emanda Johnson",
+                         link_text="May 2026 Meeting Photos", link_url="https://example.com",
+                         reserved_box_width=380, reserved_box_height=220)
+
+    draw_title_block(c, title, page_height=792)
+    c.showPage()
+    c.save()
+
+    assert out_path.exists() and out_path.stat().st_size > 0
+
+
+def test_render_pdf_draws_title_block_on_page_one_only(tmp_path):
+    source_dir = tmp_path / "selected"
+    source_dir.mkdir()
+    Image.new("RGB", (400, 300), (200, 50, 50)).save(source_dir / "a.jpg", format="JPEG")
+
+    layout_path = tmp_path / "layout.json"
+    layout_path.write_text(json.dumps([
+        [{"path": "a.jpg", "x": 24, "y": 250, "width": 200, "height": 150}],
+    ]))
+
+    config = _config()
+    config.title.heading = "May Meeting Photos"
+    out_path = tmp_path / "out.pdf"
+
+    render_pdf(layout_path, source_dir, config, out_path)
+
+    reader = PdfReader(str(out_path))
+    assert "May Meeting Photos" in reader.pages[0].extract_text()
