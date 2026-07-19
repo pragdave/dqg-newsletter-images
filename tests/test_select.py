@@ -113,6 +113,84 @@ def test_select_winners_picks_highest_score_per_burst(tmp_path):
     assert manifest["bursts"][1]["winner"] == str(c)
 
 
+def test_select_winners_scores_whole_burst_by_text_metric_when_any_member_has_text(
+    tmp_path, monkeypatch
+):
+    """Finding 2 regression test: within a single burst, one member scored by
+    sharpness and another by OCR confidence used to be compared on
+    incompatible numeric scales (sharpness scores of hundreds/thousands vs.
+    OCR confidence of 0-100), letting a blurry/low-text frame with a huge
+    sharpness value beat a clearly-text frame with high OCR confidence.
+
+    Once ANY member of a burst clears the text word-count threshold, the
+    whole burst must be compared on the text (OCR confidence) scale -- even
+    for a member whose own word count is low. Here `b` has an artificially
+    huge sharpness score that would incorrectly win under the old per-image
+    metric selection, but must lose once both members are judged on the text
+    scale.
+    """
+    a = _save_solid(tmp_path, "a.jpg", (400, 300), (10, 10, 10))
+    b = _save_solid(tmp_path, "b.jpg", (400, 300), (10, 10, 10))
+
+    text_scores = {a: (90.0, 5), b: (20.0, 1)}
+    sharpness_scores = {a: 50.0, b: 5000.0}
+
+    monkeypatch.setattr(select, "score_text", lambda path: text_scores[path])
+    monkeypatch.setattr(select, "score_sharpness", lambda path: sharpness_scores[path])
+
+    config = SelectionConfig(text_detection=True, text_word_count_threshold=3)
+    winners, manifest = select_winners([[a, b]], config)
+
+    assert winners == [a]
+    burst_scores = manifest["bursts"][0]["scores"]
+    assert burst_scores[str(a)]["metric"] == "text"
+    assert burst_scores[str(b)]["metric"] == "text"
+    assert burst_scores[str(a)]["score"] == 90.0
+    assert burst_scores[str(b)]["score"] == 20.0
+
+
+def test_select_winners_uses_sharpness_when_no_member_has_text(tmp_path, monkeypatch):
+    a = _save_solid(tmp_path, "a.jpg", (400, 300), (10, 10, 10))
+    b = _save_solid(tmp_path, "b.jpg", (400, 300), (10, 10, 10))
+
+    text_scores = {a: (10.0, 1), b: (5.0, 0)}
+    sharpness_scores = {a: 100.0, b: 400.0}
+
+    monkeypatch.setattr(select, "score_text", lambda path: text_scores[path])
+    monkeypatch.setattr(select, "score_sharpness", lambda path: sharpness_scores[path])
+
+    config = SelectionConfig(text_detection=True, text_word_count_threshold=3)
+    winners, manifest = select_winners([[a, b]], config)
+
+    assert winners == [b]
+    burst_scores = manifest["bursts"][0]["scores"]
+    assert burst_scores[str(a)]["metric"] == "sharpness"
+    assert burst_scores[str(b)]["metric"] == "sharpness"
+
+
+def test_run_select_clears_stale_output_files_before_writing(tmp_path):
+    input_dir = tmp_path / "in"
+    input_dir.mkdir()
+    _save_solid(input_dir, "IMG_0001.jpg", (400, 300), (10, 10, 10))
+    output_dir = tmp_path / "out"
+    output_dir.mkdir()
+    stale = output_dir / "stale.jpg"
+    stale.write_bytes(b"leftover from a previous run")
+    manifest_path = output_dir / "manifest.json"
+
+    from dqg_newsletter.config import Config, TitleConfig, LayoutConfig, BurstConfig
+    config = Config(TitleConfig(), LayoutConfig(), BurstConfig(hash_distance_threshold=8),
+                     SelectionConfig(text_detection=False))
+
+    winners = run_select(input_dir, output_dir, manifest_path, config)
+
+    assert not stale.exists()
+    assert [p.name for p in winners] == ["IMG_0001.jpg"]
+    assert {p.name for p in output_dir.iterdir() if p.is_file()} == {
+        "IMG_0001.jpg", "manifest.json",
+    }
+
+
 def test_run_select_copies_winners_and_writes_manifest(tmp_path):
     input_dir = tmp_path / "in"
     input_dir.mkdir()

@@ -38,7 +38,10 @@ def score_sharpness(path: Path) -> float:
 
 
 def score_text(path: Path) -> tuple[float, int]:
-    data = pytesseract.image_to_data(Image.open(path), output_type=pytesseract.Output.DICT)
+    with Image.open(path) as img:
+        ocr_img = img.copy()
+    ocr_img.thumbnail((2000, 2000))
+    data = pytesseract.image_to_data(ocr_img, output_type=pytesseract.Output.DICT)
     confidences = [float(c) for c in data["conf"] if str(c).strip() not in ("", "-1")]
     words = [w for w in data["text"] if w.strip()]
     avg_conf = sum(confidences) / len(confidences) if confidences else 0.0
@@ -60,7 +63,20 @@ def select_winners(
     manifest_bursts = []
 
     for burst in bursts:
-        scored = [(path, *score_image(path, config)) for path in burst]
+        burst_is_text = False
+        text_scores: dict[Path, tuple[float, int]] = {}
+        if config.text_detection:
+            text_scores = {path: score_text(path) for path in burst}
+            burst_is_text = any(
+                word_count >= config.text_word_count_threshold
+                for _, word_count in text_scores.values()
+            )
+
+        if burst_is_text:
+            scored = [(path, text_scores[path][0], "text") for path in burst]
+        else:
+            scored = [(path, score_sharpness(path), "sharpness") for path in burst]
+
         winner_path = max(scored, key=lambda item: item[1])[0]
         winners.append(winner_path)
         manifest_bursts.append({
