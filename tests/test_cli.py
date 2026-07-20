@@ -43,7 +43,7 @@ selection:
   text_word_count_threshold: 5
 """)
 
-    exit_code = main(["run", "--input", str(input_dir), "--config", str(config_path)])
+    exit_code = main(["run", str(input_dir), "--config", str(config_path)])
 
     assert exit_code == 0
     out_pdf = tmp_path / "output" / "newsletter.pdf"
@@ -72,7 +72,7 @@ burst: {hash_distance_threshold: 8}
 selection: {text_detection: false, text_word_count_threshold: 5}
 """)
 
-    assert main(["convert", "--input", str(input_dir), "--config", str(config_path)]) == 0
+    assert main(["convert", str(input_dir), "--config", str(config_path)]) == 0
     assert (tmp_path / "work" / "01_converted" / "IMG_0000.jpg").exists()
 
     assert main(["select", "--config", str(config_path)]) == 0
@@ -111,7 +111,7 @@ burst: {hash_distance_threshold: 8}
 selection: {text_detection: false, text_word_count_threshold: 5}
 """)
 
-    assert main(["convert", "--input", str(input_dir), "--config", str(config_path)]) == 0
+    assert main(["convert", str(input_dir), "--config", str(config_path)]) == 0
 
     assert prompted_folders == [Path("work") / "01_converted"]
     link_file = tmp_path / "work" / "drive_link_url.txt"
@@ -136,7 +136,7 @@ burst: {hash_distance_threshold: 8}
 selection: {text_detection: false, text_word_count_threshold: 5}
 """)
 
-    assert main(["convert", "--input", str(input_dir), "--config", str(config_path)]) == 0
+    assert main(["convert", str(input_dir), "--config", str(config_path)]) == 0
 
     assert prompted == []
     assert not (tmp_path / "work" / "drive_link_url.txt").exists()

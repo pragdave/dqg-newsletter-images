@@ -17,12 +17,12 @@ def build_parser() -> argparse.ArgumentParser:
 
     for name in ("run", "convert"):
         sub = subparsers.add_parser(name)
-        sub.add_argument("--input", required=True)
-        sub.add_argument("--config", required=True)
+        sub.add_argument("input_dir")
+        sub.add_argument("--config", default="config.yaml")
 
     for name in ("select", "layout", "render"):
         sub = subparsers.add_parser(name)
-        sub.add_argument("--config", required=True)
+        sub.add_argument("--config", default="config.yaml")
 
     return parser
 
@@ -72,12 +72,12 @@ def main(argv: list[str] | None = None) -> int:
     config = load_config(Path(args.config))
 
     if args.command == "run":
-        _do_convert(args.input)
+        _do_convert(args.input_dir)
         _do_select(config)
         _do_layout(config)
         _do_render(config)
     elif args.command == "convert":
-        _do_convert(args.input)
+        _do_convert(args.input_dir)
     elif args.command == "select":
         _do_select(config)
     elif args.command == "layout":

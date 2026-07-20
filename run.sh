@@ -2,11 +2,13 @@
 # Sets up (or reuses) a local virtualenv and runs dqg-newsletter.
 #
 # Usage:
-#   ./run.sh run --input /path/to/heic/photos --config config.yaml
-#   ./run.sh convert --input /path/to/heic/photos --config config.yaml
-#   ./run.sh select --config config.yaml
-#   ./run.sh layout --config config.yaml
-#   ./run.sh render --config config.yaml
+#   ./run.sh run /path/to/heic/photos
+#   ./run.sh convert /path/to/heic/photos
+#   ./run.sh select
+#   ./run.sh layout
+#   ./run.sh render
+#
+# --config defaults to config.yaml; pass --config path/to/other.yaml to override.
 
 set -euo pipefail
 

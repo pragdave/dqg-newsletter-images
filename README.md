@@ -27,13 +27,15 @@ On a fresh machine, `run.sh` creates the virtualenv (if it doesn't exist yet),
 installs/updates dependencies, and runs the CLI in one step:
 
 ```bash
-./run.sh run --input /path/to/heic/photos --config config.yaml
+./run.sh run /path/to/heic/photos
 ```
 
-Any `dqg-newsletter` subcommand works the same way, e.g. `./run.sh convert --input
-... --config config.yaml`. External dependencies (currently just `tesseract`, for
-OCR-based slide-photo scoring) are installed automatically via Homebrew the first
-time you run the CLI — no manual setup needed on a Mac with `brew` on PATH.
+Any `dqg-newsletter` subcommand works the same way, e.g. `./run.sh convert
+/path/to/heic/photos`. `--config` defaults to `config.yaml` in the current directory;
+pass `--config path/to/other.yaml` to use a different one. External dependencies
+(currently just `tesseract`, for OCR-based slide-photo scoring) are installed
+automatically via Homebrew the first time you run the CLI — no manual setup needed on
+a Mac with `brew` on PATH.
 
 For development (running tests, etc.) set up the environment manually instead:
 
@@ -48,7 +50,7 @@ pip install -e .
 Run the full pipeline directly (once the environment above is set up):
 
 ```bash
-dqg-newsletter run --input /path/to/heic/photos --config config.yaml
+dqg-newsletter run /path/to/heic/photos
 ```
 
 This produces `output/newsletter.pdf`, using `work/` as scratch space for
@@ -66,10 +68,10 @@ output/
 Each step can also be run on its own, picking up where the previous step left off:
 
 ```bash
-dqg-newsletter convert --input /path/to/heic/photos --config config.yaml
-dqg-newsletter select  --config config.yaml
-dqg-newsletter layout  --config config.yaml
-dqg-newsletter render  --config config.yaml
+dqg-newsletter convert /path/to/heic/photos
+dqg-newsletter select
+dqg-newsletter layout
+dqg-newsletter render
 ```
 
 This is useful for spot-checking `work/02_selected/manifest.json` (which records

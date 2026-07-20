@@ -101,7 +101,7 @@ selection:
   text_word_count_threshold: 5
 """)
 
-    exit_code = main(["run", "--input", str(input_dir), "--config", str(config_path)])
+    exit_code = main(["run", str(input_dir), "--config", str(config_path)])
     assert exit_code == 0
 
     out_pdf = tmp_path / "output" / "newsletter.pdf"
