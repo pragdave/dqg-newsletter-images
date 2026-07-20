@@ -88,7 +88,7 @@ layout:
   row_height_min: 130
   row_height_target: 200
   row_height_max: 260
-  embed_dpi: 144
+  embed_dpi: 96
   max_bottom_whitespace_fraction: 0.25
 
 burst:

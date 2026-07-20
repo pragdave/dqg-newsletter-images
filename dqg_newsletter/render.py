@@ -43,16 +43,15 @@ def draw_title_block(c: canvas.Canvas, title: TitleConfig, page_height: float) -
     link_font = "Helvetica"
     link_size = 10
     c.setFont(link_font, link_size)
-    c.drawString(margin, top_y - 70, "All photos can be found here:")
 
     if title.link_text:
         c.setFillColorRGB(0, 0, 1)
-        c.drawString(margin, top_y - 86, title.link_text)
+        c.drawString(margin, top_y - 70, title.link_text)
         if title.link_url:
             text_width = c.stringWidth(title.link_text, link_font, link_size)
             c.linkURL(
                 title.link_url,
-                (margin, top_y - 90, margin + text_width, top_y - 78),
+                (margin, top_y - 74, margin + text_width, top_y - 62),
                 relative=0,
                 thickness=0,
             )

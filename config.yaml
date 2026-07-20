@@ -1,10 +1,9 @@
 title:
   heading: "Meeting Photos"
   byline: "Emanda Johnson"
-  link_text: "https://drive.google.com/drive/folders/1QPce0SiErKDQSzs3I7gxUj3Ctu-XyA6h"
-  link_url: ""
-  reserved_box_width: 380
-  reserved_box_height: 220
+  link_text: "Click to see original photos"
+  reserved_box_width: 180
+  reserved_box_height: 80
 
 layout:
   page_width: 612
@@ -14,7 +13,7 @@ layout:
   row_height_min: 130
   row_height_target: 200
   row_height_max: 260
-  embed_dpi: 144
+  embed_dpi: 96
   max_bottom_whitespace_fraction: 0.25
 
 burst:
