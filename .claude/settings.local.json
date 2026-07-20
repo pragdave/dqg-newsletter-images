@@ -4,7 +4,31 @@
       "Bash(sips -g pixelWidth -g pixelHeight -g orientation IMG_2684.HEIC)",
       "Bash(awk '{print $5}')",
       "Bash(git init *)",
-      "Bash(git add *)"
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "Bash(/Users/dave/.claude/plugins/cache/claude-plugins-official/superpowers/6.1.1/skills/subagent-driven-development/scripts/task-brief *)",
+      "Bash(python *)",
+      "Bash(pip install *)",
+      "Bash(/Users/dave/.claude/plugins/cache/claude-plugins-official/superpowers/6.1.1/skills/subagent-driven-development/scripts/review-package d5a10ab88203962aed29e7d3425520526cc607ce *)",
+      "Bash(python3 *)",
+      "Bash(pytest *)",
+      "Bash(/Users/dave/.claude/plugins/cache/claude-plugins-official/superpowers/6.1.1/skills/subagent-driven-development/scripts/review-package 2cea9d8 *)",
+      "Bash(cp /tmp/convert.py.bak dqg_newsletter/convert.py)",
+      "Read(//tmp/**)",
+      "Bash(/Users/dave/.claude/plugins/cache/claude-plugins-official/superpowers/6.1.1/skills/subagent-driven-development/scripts/review-package 9ce5871a25bf9fc1ca97de3ff291a9e114057aa4 *)",
+      "Bash(brew --version)",
+      "Bash(/Users/dave/.claude/plugins/cache/claude-plugins-official/superpowers/6.1.1/skills/subagent-driven-development/scripts/review-package 65a98412e6b3a48ec3bb600a8e6c9959caf048fd *)",
+      "Bash(/Users/dave/.claude/plugins/cache/claude-plugins-official/superpowers/6.1.1/skills/subagent-driven-development/scripts/review-package 76ae5ff6946592a5ffbcadebb937688442b55730 *)",
+      "Bash(git reset *)",
+      "Bash(/Users/dave/.claude/plugins/cache/claude-plugins-official/superpowers/6.1.1/skills/subagent-driven-development/scripts/review-package 670487368b0bdcde44e8f36597ba730e3ec0514b *)",
+      "Bash(xargs cat -n)",
+      "Bash(/Users/dave/.claude/plugins/cache/claude-plugins-official/superpowers/6.1.1/skills/subagent-driven-development/scripts/review-package a543c12d6b45aedd6baeb5a796d5131a802f48c2 *)",
+      "Bash(xargs cat)",
+      "Bash(/Users/dave/.claude/plugins/cache/claude-plugins-official/superpowers/6.1.1/skills/subagent-driven-development/scripts/review-package 8c159466fa0f33c0fc6d4b34bebabc1670c57958 *)",
+      "Bash(/Users/dave/.claude/plugins/cache/claude-plugins-official/superpowers/6.1.1/skills/subagent-driven-development/scripts/review-package 061384109abf092609b550bf9112ff9952ae8a81 *)",
+      "Bash(/Users/dave/.claude/plugins/cache/claude-plugins-official/superpowers/6.1.1/skills/subagent-driven-development/scripts/review-package 065cdca195ea269ee655ddf59bf869ca0b9dbc50 *)",
+      "Bash(git check-ignore *)",
+      "Bash(git stash *)"
     ]
   }
 }
