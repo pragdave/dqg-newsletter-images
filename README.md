@@ -23,19 +23,29 @@ full design rationale.
 
 ## Install
 
+On a fresh machine, `run.sh` creates the virtualenv (if it doesn't exist yet),
+installs/updates dependencies, and runs the CLI in one step:
+
+```bash
+./run.sh run --input /path/to/heic/photos --config config.yaml
+```
+
+Any `dqg-newsletter` subcommand works the same way, e.g. `./run.sh convert --input
+... --config config.yaml`. External dependencies (currently just `tesseract`, for
+OCR-based slide-photo scoring) are installed automatically via Homebrew the first
+time you run the CLI — no manual setup needed on a Mac with `brew` on PATH.
+
+For development (running tests, etc.) set up the environment manually instead:
+
 ```bash
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements-dev.txt
 pip install -e .
 ```
 
-External dependencies (currently just `tesseract`, for OCR-based slide-photo scoring)
-are installed automatically via Homebrew the first time you run the CLI — no manual
-setup needed on a Mac with `brew` on PATH.
-
 ## Usage
 
-Run the full pipeline:
+Run the full pipeline directly (once the environment above is set up):
 
 ```bash
 dqg-newsletter run --input /path/to/heic/photos --config config.yaml
