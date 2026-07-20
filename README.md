@@ -92,7 +92,7 @@ layout:
   max_bottom_whitespace_fraction: 0.25
 
 burst:
-  hash_distance_threshold: 8
+  hash_distance_threshold: 14
 
 selection:
   text_detection: true

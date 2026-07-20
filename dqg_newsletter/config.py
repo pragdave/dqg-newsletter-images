@@ -28,7 +28,7 @@ class LayoutConfig:
 
 @dataclass
 class BurstConfig:
-    hash_distance_threshold: int = 8
+    hash_distance_threshold: int = 14
 
 
 @dataclass

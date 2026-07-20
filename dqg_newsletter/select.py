@@ -11,8 +11,15 @@ from dqg_newsletter import progress
 from dqg_newsletter.config import Config, SelectionConfig
 
 
-def _dhash(path: Path) -> imagehash.ImageHash:
-    return imagehash.dhash(Image.open(path))
+def _image_hash(path: Path) -> imagehash.ImageHash:
+    # Average hash, not the gradient-based dhash: on real handheld conference
+    # photos (camera angle/position shifts between shots, unlike tripod-fixed
+    # burst-mode frames) dhash gave no usable separation between genuine
+    # near-duplicates and unrelated photos. ahash cleanly separated them when
+    # checked against a real 70-photo month (see git history for the
+    # investigation) -- a confirmed same-moment pair landed at distance 12,
+    # while the closest unrelated pair in the whole set was 16.
+    return imagehash.average_hash(Image.open(path))
 
 
 def group_bursts(image_paths: list[Path], hash_threshold: int) -> list[list[Path]]:
@@ -21,11 +28,11 @@ def group_bursts(image_paths: list[Path], hash_threshold: int) -> list[list[Path
 
     progress.item(image_paths[0].name)
     bursts: list[list[Path]] = [[image_paths[0]]]
-    prev_hash = _dhash(image_paths[0])
+    prev_hash = _image_hash(image_paths[0])
 
     for path in image_paths[1:]:
         progress.item(path.name)
-        current_hash = _dhash(path)
+        current_hash = _image_hash(path)
         if current_hash - prev_hash <= hash_threshold:
             bursts[-1].append(path)
         else:
