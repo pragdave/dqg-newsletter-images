@@ -103,11 +103,20 @@ def _build_page(
         )
         x_start = lc.margin + (tc.reserved_box_width if in_reserved_band else 0)
 
+        # A row that starts inside the reserved band gets the narrowed width
+        # for its whole height, so cap that height to what's left in the
+        # band -- otherwise the row can run well past the title text,
+        # leaving a gap in the title column below it.
+        row_max = lc.row_height_max
+        if in_reserved_band:
+            remaining_band_height = tc.reserved_box_height - (y - lc.margin)
+            row_max = max(lc.row_height_min, min(lc.row_height_max, remaining_band_height))
+
         rows = justify_rows(working, row_width, lc.padding, target_height)
         row = rows[0]
         is_last_row_overall = len(row) == len(working)
         height = compute_row_height(
-            row, row_width, lc.padding, lc.row_height_min, lc.row_height_max,
+            row, row_width, lc.padding, lc.row_height_min, row_max,
             target_height, stretch=not is_last_row_overall,
         )
 

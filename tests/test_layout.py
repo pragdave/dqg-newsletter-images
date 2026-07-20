@@ -101,6 +101,33 @@ def test_compute_layout_reserves_top_left_box_on_page_one(tmp_path):
         assert placed.x >= 380 - 0.01
 
 
+def test_compute_layout_band_row_height_stays_within_reserved_band(tmp_path):
+    # A tall (portrait) image next to the title box would naturally want a
+    # row height near row_height_max, far taller than the reserved band --
+    # it must be clamped to fit within the band instead of running past it
+    # and leaving a gap in the title column below the text.
+    paths = []
+    for i in range(6):
+        p = tmp_path / f"img{i}.jpg"
+        Image.new("RGB", (300, 500)).save(p, format="JPEG")  # portrait, tall
+        paths.append(p)
+
+    layout = LayoutConfig(
+        page_width=612, page_height=792, margin=24, padding=6,
+        row_height_min=130, row_height_target=200, row_height_max=260,
+        embed_dpi=96,
+    )
+    title = TitleConfig(reserved_box_width=180, reserved_box_height=150)
+    config = Config(title, layout, BurstConfig(), SelectionConfig(text_detection=False))
+
+    pages = compute_layout(paths, config)
+
+    band_images = [placed for placed in pages[0] if placed.y < title.reserved_box_height]
+    assert band_images
+    for placed in band_images:
+        assert placed.height <= title.reserved_box_height + 0.01
+
+
 def test_compute_layout_overflows_to_new_page(tmp_path):
     # Enough images at a large min row height to force a second page.
     paths = []
