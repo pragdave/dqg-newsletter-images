@@ -30,32 +30,39 @@ def embed_image(c: canvas.Canvas, placed: dict, source_dir: Path, dpi: float, pa
     c.drawImage(reader, placed["x"], pdf_y, width=placed["width"], height=placed["height"])
 
 
+_TITLE_COLOR = (7 / 255, 92 / 255, 158 / 255)
+_TITLE_FONT_SCALE = 1.3
+
+
 def draw_title_block(c: canvas.Canvas, title: TitleConfig, page_height: float) -> None:
     margin = 24
     top_y = page_height - margin
+    scale = _TITLE_FONT_SCALE
 
-    c.setFont("Helvetica-Bold", 20)
-    c.drawString(margin, top_y - 24, title.heading)
+    c.setFillColorRGB(*_TITLE_COLOR)
 
-    c.setFont("Helvetica", 12)
-    c.drawString(margin, top_y - 44, title.byline)
+    c.setFont("Helvetica-Bold", 20 * scale)
+    c.drawString(margin, top_y - 24 * scale, title.heading)
+
+    c.setFont("Helvetica", 12 * scale)
+    c.drawString(margin, top_y - 44 * scale, title.byline)
 
     link_font = "Helvetica"
-    link_size = 10
+    link_size = 10 * scale
     c.setFont(link_font, link_size)
 
     if title.link_text:
-        c.setFillColorRGB(0, 0, 1)
-        c.drawString(margin, top_y - 70, title.link_text)
+        c.drawString(margin, top_y - 70 * scale, title.link_text)
         if title.link_url:
             text_width = c.stringWidth(title.link_text, link_font, link_size)
             c.linkURL(
                 title.link_url,
-                (margin, top_y - 74, margin + text_width, top_y - 62),
+                (margin, top_y - 74 * scale, margin + text_width, top_y - 62 * scale),
                 relative=0,
                 thickness=0,
             )
-        c.setFillColorRGB(0, 0, 0)
+
+    c.setFillColorRGB(0, 0, 0)
 
 
 def render_pdf(layout_path: Path, source_dir: Path, config: Config, out_path: Path) -> None:
